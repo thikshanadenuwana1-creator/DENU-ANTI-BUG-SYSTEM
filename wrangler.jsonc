@@ -1,0 +1,7 @@
+
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "denu-anti-bug-system",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16"
+}
