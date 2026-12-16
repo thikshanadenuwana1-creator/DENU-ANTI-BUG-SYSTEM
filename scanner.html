@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DENU™ Security Scanner</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:#080d18;color:white;
+ font-family:Arial,sans-serif;text-align:center
+}
+.container{
+ max-width:550px;margin:35px auto;padding:25px;
+ background:#111b2d;border:1px solid #263b5c;
+ border-radius:18px
+}
+h1{color:#39d9ff}
+p{color:#b9c9df;line-height:1.6}
+input{margin:20px 0;max-width:100%}
+button{
+ background:#087dff;color:white;border:0;
+ padding:13px 25px;border-radius:9px;
+ font-weight:bold;cursor:pointer
+}
+#result{
+ margin-top:20px;padding:15px;
+ background:#091321;border-radius:10px;
+ text-align:left;overflow-wrap:anywhere
+}
+.safe{color:#48e69a}
+.warn{color:#ffbd55}
+.small{font-size:12px;color:#91a3bd}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🛡️ DENU™</h1>
+<h2>SECURITY SCANNER</h2>
+<p>Select a file from your device for a basic local check.</p>
+
+<input type="file" id="file">
+
+<br>
+<button onclick="scanFile()">SCAN FILE</button>
+
+<div id="result">
+<p>Waiting for file...</p>
+</div>
+
+<p class="small">
+🛡️ POWERED BY 𓆩 ⚡ DENU™ ⚡ 𓆪
+</p>
+</div>
+
+<script>
+async function scanFile(){
+ const file=document.getElementById("file").files[0];
+ const result=document.getElementById("result");
+
+ if(!file){
+  result.innerHTML="<p class='warn'>Please select a file first.</p>";
+  return;
+ }
+
+ result.innerHTML="<p>Checking file information...</p>";
+
+ const size=(file.size/1024).toFixed(2);
+ const extension=file.name.includes(".")
+ ? file.name.split(".").pop().toLowerCase()
+ : "unknown";
+
+ const risky=["apk","exe","bat","cmd","js","vbs","scr","msi"];
+ let hash="Not available";
+
+ try{
+  if(window.crypto && window.crypto.subtle){
+   const buffer=await file.arrayBuffer();
+   const digest=await crypto.subtle.digest("SHA-256",buffer);
+   hash=Array.from(new Uint8Array(digest))
+   .map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+ }catch(e){
+  hash="Could not calculate";
+ }
+
+ const warning=risky.includes(extension);
+
+ result.innerHTML=`
+ <h3 class="${warning?'warn':'safe'}">
+ ${warning?'⚠️ File type needs caution':'ℹ️ Basic check completed'}
+ </h3>
+ <p><b>File:</b> ${escapeText(file.name)}</p>
+ <p><b>Size:</b> ${size} KB</p>
+ <p><b>Type:</b> ${escapeText(file.type || "Unknown")}</p>
+ <p><b>Extension:</b> ${escapeText(extension)}</p>
+ <p><b>SHA-256:</b><br>${hash}</p>
+ <p class="small">
+ This is only a basic file information and hash check.
+ It does NOT detect all malware or guarantee that a file is safe.
+ </p>`;
+}
+
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+</script>
+</body>
+</html>
